@@ -42,6 +42,26 @@ namespace API.Controllers
             return product;
         }
 
+        [HttpPut("{id}")] // PUT /api/products/5
+   
+        public async Task<ActionResult> UpdateProduct(int id, Product product)
+        {
+            if (product.Id != id || !ProductExist(id))
+                return BadRequest("Can not update this product");
+
+            _context.Entry(product).State = EntityState.Modified;
+
+            await _context.SaveChangesAsync();
+            return NoContent();
+
+
+        }
+
+        private bool ProductExist(int id)
+        {
+            return _context.Products.Any(x => x.Id == id);
+        }
+
         [HttpDelete("{id}")]
 
         public async Task<ActionResult<Product>> DeletProduct(int id)
@@ -55,10 +75,8 @@ namespace API.Controllers
 
             await _context.SaveChangesAsync();
 
-            return product;
+            return  NoContent();
         }
-
-
 
 
     }
